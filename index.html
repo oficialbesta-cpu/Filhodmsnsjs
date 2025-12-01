@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha IA</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: white;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: auto;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 5px;
+        border: none;
+        outline: none;
+    }
+
+    textarea {
+        height: 120px;
+        resize: none;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        background: #4CAF50;
+        border: none;
+        color: white;
+        font-size: 16px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    #responseBox {
+        background: #222;
+        padding: 12px;
+        margin-top: 15px;
+        border-radius: 5px;
+        height: 200px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+    }
+
+    #copyBtn {
+        background: #008CBA;
+        margin-top: 8px;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h2>🔮 Minha IA com Gemini</h2>
+
+    <label>Sua API Key:</label>
+    <input id="apiKey" placeholder="Cole sua API aqui">
+
+    <label>Prompt da IA:</label>
+    <textarea id="prompt" placeholder="Ex: Responda sempre de forma educada..."></textarea>
+
+    <label>Sua mensagem:</label>
+    <textarea id="userMessage" placeholder="Digite algo para a IA responder..."></textarea>
+
+    <button onclick="sendMessage()">Enviar</button>
+
+    <div id="responseBox">A resposta vai aparecer aqui...</div>
+
+    <button id="copyBtn" onclick="copyResponse()">Copiar Resposta</button>
+</div>
+
+<script>
+async function sendMessage() {
+    const apiKey = document.getElementById("apiKey").value;
+    const prompt = document.getElementById("prompt").value;
+    const message = document.getElementById("userMessage").value;
+
+    if (!apiKey) return alert("Coloque sua API Key!");
+    if (!message) return alert("Digite uma mensagem!");
+
+    const responseBox = document.getElementById("responseBox");
+    responseBox.textContent = "Gerando resposta...";
+
+    try {
+        const res = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + apiKey,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt + "\n\n" + message }] }]
+                })
+            }
+        );
+
+        const data = await res.json();
+
+        responseBox.textContent =
+            data.candidates?.[0]?.content?.parts?.[0]?.text || "Erro: resposta vazia.";
+    } catch (e) {
+        responseBox.textContent = "Erro ao conectar com a IA.";
+    }
+}
+
+function copyResponse() {
+    const text = document.getElementById("responseBox").innerText;
+    navigator.clipboard.writeText(text);
+    alert("Resposta copiada!");
+}
+</script>
+
+</body>
+</html>
